@@ -35,7 +35,7 @@ jobs:
       - name: Upload dist artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ github.ref_name == 'main' && 'dist-new-server' || github.ref_name == 'codex/legacy-server' && 'dist-legacy-server' || 'dist' }}
+          name: ${{ github.ref_name == 'main' && 'dist-new-server' || 'dist' }}
           path: dist
 
       - name: Package dist

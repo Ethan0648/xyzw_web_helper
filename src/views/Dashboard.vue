@@ -31,96 +31,32 @@
         <section class="notice-section">
           <h2 class="section-title">公告</h2>
 
-          <div class="important-notice-card" @click="showDomainNotice = true">
-            <div class="important-notice-badge">最新免费版</div>
-            <p class="important-notice-title">
-              本站为最新免费版地址，请收藏，以免走丢
-            </p>
-            <p>
-              最新免费版地址：
-              <a :href="NEW_SITE_URL" class="notice-link" @click.stop>{{
-                NEW_SITE_URL
-              }}</a>
-            </p>
-            <p>
-              如果进入本站后看不到原来的账号或配置，请使用原来的浏览器打开旧网站，
-              在“备份 /
-              恢复”中手动导出备份，再到本站导入恢复。不同网址的数据不会自动同步。
-            </p>
-            <p>
-              旧网站将于
-              <strong>2026年12月3日</strong> 关闭，请在关闭前完成备份迁移。
-            </p>
-            <p>灵云脚本免费版将持续维护与更新，功能持续升级中。</p>
-            <p>
-              总域名：<strong>yanling.fun</strong><br />
-              联系微信：<strong>FieYangu</strong>（付费版支持试用与购买，问题反馈、功能建议请联系）
-            </p>
-            <p>
-              您的每一次付费购买，都是支持免费版持续更新和功能全面升级的最大动力。
-            </p>
-            <p class="important-notice-tip">点击查看详情与联系方式</p>
-          </div>
-        </section>
-
-        <n-modal
-          v-model:show="showDomainNotice"
-          preset="card"
-          :mask-closable="false"
-          :closable="true"
-          class="domain-notice-modal"
-          style="width: 92%; max-width: 480px"
-        >
-          <template #header>
-            <div class="domain-modal-header">
-              <span class="domain-modal-badge">最新免费版</span>
-              <span>收藏本站与数据迁移</span>
+          <div class="notice-card">
+            <div class="notice-links">
+              <span>
+                灵云脚本官网
+                <a :href="`https://${SITE_DOMAIN}`">{{ SITE_DOMAIN }}</a>
+              </span>
+              <span>
+                免费版入口
+                <a :href="`https://${HELPER_DOMAIN}`">{{ HELPER_DOMAIN }}</a>
+              </span>
             </div>
-          </template>
-
-          <div class="domain-modal-body">
-            <p class="domain-modal-lead">
-              本站为最新免费版地址，请收藏，以免走丢。
-            </p>
-            <p>
-              <a :href="NEW_SITE_URL" class="notice-link">{{ NEW_SITE_URL }}</a>
-            </p>
-            <p>
-              新旧网址的数据不会自动同步。如果本站看不到原来的数据，请使用原来的浏览器
-              打开旧网站，在“备份 / 恢复”中导出备份文件，再到本站的“备份 /
-              恢复”中导入。
-            </p>
-            <p>
-              旧网站将于 <strong>2026年12月3日</strong> 关闭，请提前备份迁移。
-            </p>
-            <p>
-              灵云脚本免费版持续维护更新。脚本问题反馈、功能建议，以及付费版试用与购买，
-              请联系微信 <strong>{{ WECHAT_ID }}</strong
-              >。感谢大家的支持。
-            </p>
-            <div class="domain-modal-wechat">
-              <div class="domain-modal-wechat-info">
-                <span class="domain-modal-label">微信号</span>
-                <strong>{{ WECHAT_ID }}</strong>
-              </div>
+            <p>遇到问题、有功能建议或想试用付费版，欢迎加微信联系。</p>
+            <div class="notice-contact">
+              <span
+                >微信号 <strong>{{ WECHAT_ID }}</strong></span
+              >
               <n-button
                 size="small"
                 :loading="copyingWechat"
-                @click.stop="copyWechatId"
+                @click="copyWechatId"
               >
                 复制微信号
               </n-button>
             </div>
           </div>
-
-          <template #footer>
-            <div class="domain-modal-footer">
-              <n-button type="primary" @click="acknowledgeDomainNotice">
-                我知道了
-              </n-button>
-            </div>
-          </template>
-        </n-modal>
+        </section>
 
         <!-- 快速操作 -->
         <section class="quick-actions-section">
@@ -159,6 +95,7 @@ import lz4 from "lz4js";
 import { useMessage } from "naive-ui";
 import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
+import { HELPER_DOMAIN, SITE_DOMAIN } from "@/config/site";
 import useIndexedDB from "@/hooks/useIndexedDB";
 import { useTokenStore } from "@/stores/tokenStore";
 import { copyToClipboard } from "@/utils/clubBattleUtils";
@@ -168,10 +105,7 @@ const message = useMessage();
 const tokenStore = useTokenStore();
 const { getArrayBuffer } = useIndexedDB();
 
-const DOMAIN_NOTICE_KEY = "new_server_notice_acked_20261125";
-const NEW_SITE_URL = "http://124.222.163.110:6660";
 const WECHAT_ID = "FieYangu";
-const showDomainNotice = ref(false);
 const copyingWechat = ref(false);
 
 const copyWechatId = async () => {
@@ -186,11 +120,6 @@ const copyWechatId = async () => {
   } finally {
     copyingWechat.value = false;
   }
-};
-
-const acknowledgeDomainNotice = () => {
-  localStorage.setItem(DOMAIN_NOTICE_KEY, String(Date.now()));
-  showDomainNotice.value = false;
 };
 
 // ============ BIN 格式转换 ============
@@ -422,13 +351,6 @@ onMounted(async () => {
 
   // 初始化Token数据
   tokenStore.initTokenStore();
-
-  // 迁移公告：进入首页自动弹窗，确认后 24 小时内不再强弹。
-  const ackedAt = Number(localStorage.getItem(DOMAIN_NOTICE_KEY) || 0);
-  const oneDayMs = 24 * 60 * 60 * 1000;
-  if (!ackedAt || Date.now() - ackedAt > oneDayMs) {
-    showDomainNotice.value = true;
-  }
 });
 </script>
 
@@ -557,133 +479,37 @@ onMounted(async () => {
   margin-bottom: var(--spacing-xl);
 }
 
-.important-notice-card {
-  position: relative;
-  margin-bottom: var(--spacing-md);
-  padding: calc(var(--spacing-lg) + 4px) var(--spacing-lg) var(--spacing-lg);
+.notice-card {
+  padding: var(--spacing-lg);
   border-radius: var(--border-radius-large);
   background: var(--bg-primary);
-  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
-  border-left: 4px solid var(--warning-color, #f0a020);
   box-shadow: var(--shadow-light);
-  cursor: pointer;
-
-  .important-notice-badge {
-    position: absolute;
-    top: -12px;
-    left: 16px;
-    padding: 2px 12px;
-    border-radius: 999px;
-    background: var(--warning-color, #f0a020);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-  }
-
-  .important-notice-title {
-    color: var(--text-primary);
-    font-size: 16px;
-    font-weight: 700;
-    margin: 0 0 8px;
-  }
-
-  p {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: var(--font-size-sm);
-    line-height: var(--line-height-relaxed);
-  }
-
-  p + p {
-    margin-top: var(--spacing-sm);
-  }
-
-  strong {
-    color: var(--text-primary);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .important-notice-tip {
-    margin-top: 10px;
-    color: var(--text-tertiary, var(--text-secondary));
-    font-size: 12px;
-  }
-}
-
-.notice-link {
-  color: var(--primary-color);
-  text-decoration: underline;
-  overflow-wrap: anywhere;
-}
-
-.domain-modal-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.domain-modal-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--warning-color, #f0a020);
-  color: #fff;
-  font-size: 12px;
-}
-
-.domain-modal-body {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  color: var(--text-primary);
-  line-height: 1.7;
-
-  .domain-modal-lead {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  p {
-    margin: 0;
-    color: var(--text-secondary);
-  }
-
-  strong {
-    color: var(--text-primary);
-  }
-}
-
-.domain-modal-wechat {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--bg-secondary, rgba(0, 0, 0, 0.03));
-  border: 1px dashed var(--border-color, rgba(0, 0, 0, 0.12));
-}
-
-.domain-modal-wechat-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.domain-modal-label {
   color: var(--text-secondary);
-  font-size: 13px;
+  line-height: var(--line-height-relaxed);
+
+  p {
+    margin: var(--spacing-md) 0 var(--spacing-sm);
+  }
+
+  a {
+    color: var(--primary-color);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    color: var(--text-primary);
+    user-select: text;
+  }
 }
 
-.domain-modal-footer {
+.notice-links,
+.notice-contact {
   display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm) var(--spacing-md);
 }
 
 .section-title {

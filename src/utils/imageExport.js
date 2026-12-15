@@ -1,4 +1,6 @@
-export const EXPORT_WATERMARK_TEXT = "yanling.fun";
+import { SITE_DOMAIN } from "../config/site.js";
+
+export const EXPORT_WATERMARK_TEXT = SITE_DOMAIN;
 
 /**
  * 在 canvas 上绘制斜向平铺水印（原地绘制，不修改 DOM）
